@@ -128,9 +128,13 @@ async function handleSkipChat(socket) {
   });
 }
 export default async function handler(req, res) {
-  if (!res.socket.server.io) {
+  const srv = res.socket?.server;
+  if (!srv || typeof srv.on !== "function") {
+    return res.status(200).json({ ok: false, transport: "poll", reason: "WebSocket tidak didukung di lingkungan serverless" });
+  }
+  if (!srv.io) {
     await dbConnect();
-    io = new Server(res.socket.server, {
+    io = new Server(srv, {
       path: "/api/socket",
       addTrailingSlash: false,
       cors: {
@@ -138,7 +142,7 @@ export default async function handler(req, res) {
         methods: ["GET", "POST"]
       }
     });
-    res.socket.server.io = io;
+    srv.io = io;
     io.on("connection", async socket => {
       const newUser = new Anonymous({
         socketId: socket.id,

@@ -1,8 +1,5 @@
 import { withRateLimit } from "@/src/lib/rateLimit";
 import { withApiLog } from "@/lib/apiLogger.cjs";
-import {
-  fetch
-} from "undici";
 import * as cheerio from "cheerio";
 async function searchDrakor(query) {
   try {

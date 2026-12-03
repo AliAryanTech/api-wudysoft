@@ -8,17 +8,16 @@ import {
 import {
   wrapper
 } from "axios-cookiejar-support";
-wrapper(axios);
 class BudgetQuiz {
   constructor() {
     this.baseUrl = "https://sirup.inaproc.id/sirup/caripaketctr/search";
     this.detailUrl = "https://sirup.inaproc.id/sirup/rup/detailPaketPenyedia2020";
     this.indexUrl = "https://sirup.inaproc.id/sirup/caripaketctr/index";
     this.jar = new CookieJar();
-    this.client = axios.create({
+    this.client = wrapper(axios.create({
       jar: this.jar,
       withCredentials: true
-    });
+    }));
     this.headers = {
       accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
       "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",

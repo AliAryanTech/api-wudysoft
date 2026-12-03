@@ -3,7 +3,7 @@
   "info": {
     "title": "Wudysoft API",
     "version": "1.0.0",
-    "description": "Dokumen dibuat otomatis dari `pages/api` (5774 operasi pada 2933 path). Detail akurat ditambahkan lewat `scripts/openapi-registry.mjs`.\n\n**Open source, tanpa API key.** Endpoint publik bisa dipanggil langsung; endpoint akun memakai sesi browser (cookie NextAuth) atau `Authorization: Bearer <apiToken>`."
+    "description": "Dokumen dibuat otomatis dari `pages/api` (5801 operasi pada 2948 path). Detail akurat ditambahkan lewat `scripts/openapi-registry.mjs`.\n\n**Open source, tanpa API key.** Endpoint publik bisa dipanggil langsung; endpoint akun memakai sesi browser (cookie NextAuth) atau `Authorization: Bearer <apiToken>`."
   },
   "servers": [
     {
@@ -82,7 +82,13 @@
       "name": "Maker"
     },
     {
+      "name": "Media"
+    },
+    {
       "name": "Misc"
+    },
+    {
+      "name": "Music"
     },
     {
       "name": "News"
@@ -50918,6 +50924,121 @@
         }
       }
     },
+    "/api/ai/morph": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "Ambil Ai Morph",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_ai_morph",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reg_dev",
+                "list_morph",
+                "list_video",
+                "morph",
+                "video",
+                "chk_video",
+                "edit",
+                "retake",
+                "enhance"
+              ]
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "Kirim Ai Morph",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_ai_morph",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "reg_dev",
+                      "list_morph",
+                      "list_video",
+                      "morph",
+                      "video",
+                      "chk_video",
+                      "edit",
+                      "retake",
+                      "enhance"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/morphic": {
       "get": {
         "tags": [
@@ -51508,6 +51629,135 @@
                 "additionalProperties": true
               },
               "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/mureka": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "Ambil Ai Mureka",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_ai_mureka",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reg_dev",
+                "refresh",
+                "claim_credit",
+                "profile",
+                "models",
+                "prompt_tags",
+                "random_prompt",
+                "random_styles",
+                "trending",
+                "feed_flow",
+                "search",
+                "search_suggestions",
+                "generate",
+                "feed_list",
+                "feed_detail",
+                "song_detail"
+              ]
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "Kirim Ai Mureka",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_ai_mureka",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "reg_dev",
+                      "refresh",
+                      "claim_credit",
+                      "profile",
+                      "models",
+                      "prompt_tags",
+                      "random_prompt",
+                      "random_styles",
+                      "trending",
+                      "feed_flow",
+                      "search",
+                      "search_suggestions",
+                      "generate",
+                      "feed_list",
+                      "feed_detail",
+                      "song_detail"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
             }
           }
         }
@@ -52673,7 +52923,31 @@
         "summary": "Ambil Ai Music Soniva",
         "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
         "operationId": "get_api_ai_music_soniva",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reg_dev",
+                "info",
+                "genres",
+                "moods",
+                "lyrics",
+                "create",
+                "search",
+                "library",
+                "song",
+                "job",
+                "wait"
+              ]
+            },
+            "example": "string"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -52728,14 +53002,33 @@
           }
         },
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "reg_dev",
+                      "info",
+                      "genres",
+                      "moods",
+                      "lyrics",
+                      "create",
+                      "search",
+                      "library",
+                      "song",
+                      "job",
+                      "wait"
+                    ]
+                  }
+                }
               },
-              "example": {}
+              "example": {
+                "action": "string"
+              }
             }
           }
         }
@@ -68317,6 +68610,82 @@
               "example": {
                 "prompt": "halo"
               }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/paluma": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "Ambil Ai Paluma",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_ai_paluma",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "Kirim Ai Paluma",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_ai_paluma",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "example": {}
             }
           }
         }
@@ -94187,84 +94556,7 @@
         "summary": "Ambil Ai Unlimited",
         "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
         "operationId": "get_api_ai_unlimited",
-        "parameters": [
-          {
-            "name": "model",
-            "in": "query",
-            "required": false,
-            "description": "Terdeteksi otomatis dari kode.",
-            "schema": {
-              "type": "string"
-            },
-            "example": "string"
-          },
-          {
-            "name": "action",
-            "in": "query",
-            "required": false,
-            "description": "Terdeteksi otomatis dari kode.",
-            "schema": {
-              "type": "string"
-            },
-            "example": "string"
-          },
-          {
-            "name": "prompt",
-            "in": "query",
-            "required": false,
-            "description": "Terdeteksi otomatis dari kode.",
-            "schema": {
-              "type": "string"
-            },
-            "example": "halo"
-          },
-          {
-            "name": "system",
-            "in": "query",
-            "required": false,
-            "description": "Terdeteksi otomatis dari kode.",
-            "schema": {
-              "type": "string"
-            },
-            "example": "string"
-          },
-          {
-            "name": "assistant",
-            "in": "query",
-            "required": false,
-            "description": "Terdeteksi otomatis dari kode.",
-            "schema": {
-              "type": "string"
-            },
-            "example": "string"
-          },
-          {
-            "name": "word",
-            "in": "query",
-            "required": false,
-            "description": "Terdeteksi otomatis dari kode.",
-            "schema": {
-              "type": "string"
-            },
-            "example": "string"
-          },
-          {
-            "name": "list",
-            "in": "query",
-            "required": false,
-            "description": "Terdeteksi otomatis dari kode.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "example": [
-              "a",
-              "b"
-            ]
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -94319,50 +94611,14 @@
           }
         },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {
-                  "model": {
-                    "type": "string"
-                  },
-                  "action": {
-                    "type": "string"
-                  },
-                  "prompt": {
-                    "type": "string"
-                  },
-                  "system": {
-                    "type": "string"
-                  },
-                  "assistant": {
-                    "type": "string"
-                  },
-                  "word": {
-                    "type": "string"
-                  },
-                  "list": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                }
+                "additionalProperties": true
               },
-              "example": {
-                "model": "string",
-                "action": "string",
-                "prompt": "halo",
-                "system": "string",
-                "assistant": "string",
-                "word": "string",
-                "list": [
-                  "a",
-                  "b"
-                ]
-              }
+              "example": {}
             }
           }
         }
@@ -110981,6 +111237,99 @@
                       "detail",
                       "stream"
                     ]
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/anime/nanimeid": {
+      "get": {
+        "tags": [
+          "Anime"
+        ],
+        "summary": "Ambil Anime Nanimeid",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_anime_nanimeid",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Anime"
+        ],
+        "summary": "Kirim Anime Nanimeid",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_anime_nanimeid",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string"
                   }
                 }
               },
@@ -142171,6 +142520,99 @@
         }
       }
     },
+    "/api/download/terabox/v24": {
+      "get": {
+        "tags": [
+          "Download"
+        ],
+        "summary": "Ambil Download Terabox V24",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_download_terabox_v24",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Download"
+        ],
+        "summary": "Kirim Download Terabox V24",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_download_terabox_v24",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/download/terabox/v3": {
       "get": {
         "tags": [
@@ -168470,6 +168912,137 @@
         }
       }
     },
+    "/api/info/supersus": {
+      "get": {
+        "tags": [
+          "Info"
+        ],
+        "summary": "Ambil Info Supersus",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_info_supersus",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "player",
+                "lookup",
+                "stalk",
+                "avatar",
+                "news",
+                "events",
+                "all_news",
+                "all_events",
+                "news_detail",
+                "videos",
+                "site_info",
+                "basic_data",
+                "pictures",
+                "roles",
+                "version_notices",
+                "constants"
+              ]
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Info"
+        ],
+        "summary": "Kirim Info Supersus",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_info_supersus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "profile",
+                      "player",
+                      "lookup",
+                      "stalk",
+                      "avatar",
+                      "news",
+                      "events",
+                      "all_news",
+                      "all_events",
+                      "news_detail",
+                      "videos",
+                      "site_info",
+                      "basic_data",
+                      "pictures",
+                      "roles",
+                      "version_notices",
+                      "constants"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/info/truecaller": {
       "get": {
         "tags": [
@@ -183613,6 +184186,113 @@
         }
       }
     },
+    "/api/media": {
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Kirim Media",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_media",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "401": {
+            "description": "Belum login"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "example": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/media/{id}": {
+      "get": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Ambil Media",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_media_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Path parameter",
+            "example": "1"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "65f1a2b3c4d5e6f7a8b9c0d1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      }
+    },
     "/api/misc/emojimix/v1": {
       "get": {
         "tags": [
@@ -190863,6 +191543,113 @@
         }
       }
     },
+    "/api/misc/voice/fishaudio": {
+      "get": {
+        "tags": [
+          "Misc"
+        ],
+        "summary": "Ambil Misc Voice Fishaudio",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_misc_voice_fishaudio",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reg_dev",
+                "list_voice",
+                "search_voice",
+                "voice_detail",
+                "tts"
+              ]
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Misc"
+        ],
+        "summary": "Kirim Misc Voice Fishaudio",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_misc_voice_fishaudio",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "reg_dev",
+                      "list_voice",
+                      "search_voice",
+                      "voice_detail",
+                      "tts"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/misc/voice/imyfone": {
       "get": {
         "tags": [
@@ -191040,6 +191827,66 @@
               },
               "example": {}
             }
+          }
+        }
+      }
+    },
+    "/api/music/meta": {
+      "get": {
+        "tags": [
+          "Music"
+        ],
+        "summary": "Ambil Music Meta",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_music_meta",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "65f1a2b3c4d5e6f7a8b9c0d1"
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "example": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
           }
         }
       }
@@ -210610,6 +211457,111 @@
         }
       }
     },
+    "/api/search/lyrics/v14": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Ambil Search Lyrics V14",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_search_lyrics_v14",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reg_dev",
+                "search",
+                "lyrics",
+                "request"
+              ]
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Kirim Search Lyrics V14",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_search_lyrics_v14",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "reg_dev",
+                      "search",
+                      "lyrics",
+                      "request"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/search/lyrics/v2": {
       "get": {
         "tags": [
@@ -222962,18 +223914,7 @@
         "summary": "Ambil Stalker Tiktok V2",
         "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
         "operationId": "get_api_stalker_tiktok_v2",
-        "parameters": [
-          {
-            "name": "username",
-            "in": "query",
-            "required": false,
-            "description": "Terdeteksi otomatis dari kode.",
-            "schema": {
-              "type": "string"
-            },
-            "example": "Wudysoft"
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "description": "Berhasil",
@@ -223028,20 +223969,14 @@
           }
         },
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {
-                  "username": {
-                    "type": "string"
-                  }
-                }
+                "additionalProperties": true
               },
-              "example": {
-                "username": "Wudysoft"
-              }
+              "example": {}
             }
           }
         }
@@ -227495,6 +228430,121 @@
           },
           "500": {
             "description": "Kesalahan server"
+          }
+        }
+      }
+    },
+    "/api/tools/beautyplus": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Ambil Tools Beautyplus",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_tools_beautyplus",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "query",
+                "enhance",
+                "colorize",
+                "cartoon",
+                "human_mask",
+                "makeup_transfer",
+                "beauty_shape",
+                "query_beauty_shape",
+                "repair_video"
+              ]
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Kirim Tools Beautyplus",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_tools_beautyplus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "query",
+                      "enhance",
+                      "colorize",
+                      "cartoon",
+                      "human_mask",
+                      "makeup_transfer",
+                      "beauty_shape",
+                      "query_beauty_shape",
+                      "repair_video"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
+            }
           }
         }
       }
@@ -238866,6 +239916,117 @@
                 "text": "halo",
                 "speed": "string",
                 "tone": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tools/mycloud": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Ambil Tools Mycloud",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_tools_mycloud",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reg_dev",
+                "refresh",
+                "list_files",
+                "list_folders",
+                "upload",
+                "download",
+                "remove"
+              ]
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Kirim Tools Mycloud",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_tools_mycloud",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "reg_dev",
+                      "refresh",
+                      "list_files",
+                      "list_folders",
+                      "upload",
+                      "download",
+                      "remove"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
               }
             }
           }
@@ -257728,6 +258889,99 @@
         }
       }
     },
+    "/api/tools/web/bypass/beetly": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Ambil Tools Web Bypass Beetly",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_tools_web_bypass_beetly",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Kirim Tools Web Bypass Beetly",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_tools_web_bypass_beetly",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tools/web/bypass/linksumo": {
       "get": {
         "tags": [
@@ -257875,6 +259129,99 @@
                 "additionalProperties": true
               },
               "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/tools/web/bypass/move2link": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Ambil Tools Web Bypass Move2link",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "get_api_tools_web_bypass_move2link",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Terdeteksi otomatis dari kode.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tools"
+        ],
+        "summary": "Kirim Tools Web Bypass Move2link",
+        "description": "Parameter dideteksi otomatis dari kode sumber. Tambahkan detail di `scripts/openapi-registry.mjs`.",
+        "operationId": "post_api_tools_web_bypass_move2link",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan (rate limit)"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "action": "string"
+              }
             }
           }
         }

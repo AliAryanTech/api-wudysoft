@@ -51,7 +51,7 @@ app.prepare().then(async () => {
   }
   const server = http.createServer((req, res) => {
     const startTime = performance.now();
-    if (req.url.startsWith("/api/")) apiLog.startLog(req, res); // log req/res realtime untuk semua route API
+    if (req.url && req.url.startsWith("/api/")) apiLog.startLog(req, res, { fromOuter: true }); // log req/res realtime untuk semua route API
     res.on("finish", () => {
       const u = req.url;
       if (u.startsWith("/_next/static") || u.startsWith("/_next/webpack-hmr") || u.startsWith("/_next/image") || u.startsWith("/icons/") || u.endsWith(".ico")) return;

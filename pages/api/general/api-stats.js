@@ -26,12 +26,16 @@ async function fetchAllApiData(host) {
   return results;
 }
 async function handler(req, res) {
-  if (!res.socket.server.io) {
-    io = new Server(res.socket.server, {
+  const srv = res.socket?.server;
+  if (!srv || typeof srv.on !== "function") {
+    return res.status(200).json({ ok: false, transport: "http", reason: "WebSocket tidak didukung di lingkungan serverless" });
+  }
+  if (!srv.io) {
+    io = new Server(srv, {
       path: "/api/general/api-stats",
       addTrailingSlash: false
     });
-    res.socket.server.io = io;
+    srv.io = io;
     io.on("connection", async socket => {
       const host = req.headers.host;
       if (!host) {

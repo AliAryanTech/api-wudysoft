@@ -1,18 +1,24 @@
 import { withRateLimit } from "@/src/lib/rateLimit";
 import { withApiLog } from "@/lib/apiLogger.cjs";
 import axios from "axios";
-import {
-  CookieJar
-} from "tough-cookie";
-import {
-  wrapper
-} from "axios-cookiejar-support";
+import { CookieJar } from "tough-cookie";
+import { wrapper } from "axios-cookiejar-support";
 import SpoofHead from "@/lib/spoof-head";
+
+function parseParams(req) {
+  if (req.method === "GET") return req.query || {};
+  if (typeof req.body === "string") {
+    try { return JSON.parse(req.body); } catch { return {}; }
+  }
+  return req.body && typeof req.body === "object" ? req.body : {};
+}
+
 class HtmlToImg {
   constructor() {
     this.cookieJar = new CookieJar();
     this.client = wrapper(axios.create({
-      jar: this.cookieJar
+      jar: this.cookieJar,
+      timeout: 30000
     }));
     this.apiUrl = "https://api.pictify.io/image/public";
     this.headers = {
@@ -38,24 +44,24 @@ class HtmlToImg {
     height = 1280,
     fileExtension = "png"
   }) {
+    const ext = ["png", "jpg", "jpeg", "webp"].includes(String(fileExtension || "png").toLowerCase())
+      ? String(fileExtension).toLowerCase()
+      : "png";
     const payload = {
-      html: html,
-      width: width,
-      height: height,
-      fileExtension: fileExtension
+      html: String(html),
+      width: Math.max(1, Math.min(4096, Number(width) || 1280)),
+      height: Math.max(1, Math.min(4096, Number(height) || 1280)),
+      fileExtension: ext
     };
     try {
-      console.log("Mengirim permintaan ke Pictify API...");
       const response = await this.client.post(this.apiUrl, payload, {
         headers: this.headers
       });
       const imageUrl = response.data?.image?.url;
       if (response.status === 200 && imageUrl) {
-        console.log("URL gambar berhasil didapatkan!");
         return imageUrl;
-      } else {
-        throw new Error(`Gagal mendapatkan URL gambar. Respons tidak valid atau URL tidak ditemukan. Status: ${response.status}`);
       }
+      throw new Error(`Gagal mendapatkan URL gambar. Respons tidak valid atau URL tidak ditemukan. Status: ${response.status}`);
     } catch (error) {
       if (error.response) {
         console.error(`Error dari server Pictify (Status: ${error.response.status}):`, error.response.data);
@@ -69,9 +75,10 @@ class HtmlToImg {
     }
   }
 }
+
 async function handler(req, res) {
   try {
-    const params = req.method === "GET" ? req.query : req.body;
+    const params = parseParams(req);
     if (!params.html) {
       return res.status(400).json({
         error: "Missing 'html' parameter"
@@ -84,7 +91,7 @@ async function handler(req, res) {
     });
   } catch (error) {
     return res.status(500).json({
-      error: error.message
+      error: error?.message || "Internal Server Error"
     });
   }
 }

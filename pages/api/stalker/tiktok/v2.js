@@ -1,11 +1,11 @@
 import { withRateLimit } from "@/src/lib/rateLimit";
 import { withApiLog } from "@/lib/apiLogger.cjs";
 import axios from "axios";
-import cheerio from "cheerio";
+import * as cheerio from "cheerio";
 async function handler(req, res) {
   const {
     username
-  } = req.method === "GET" ? req.query : req.body;
+  } = (req.method === "GET" ? req.query : req.body) || {};
   if (!username) {
     return res.status(400).json({
       error: "Username is required"

@@ -14,9 +14,7 @@ import {
 class HtmlToImg {
   constructor() {
     this.jar = new CookieJar();
-    this.client = wrapper(axios);
-    this.client.defaults.jar = this.jar;
-    this.client.defaults.withCredentials = true;
+    this.client = wrapper(axios.create({ jar: this.jar, withCredentials: true, timeout: 30000 }));
     this.csrfToken = "";
     this.cookies = "";
     this.baseHeaders = {

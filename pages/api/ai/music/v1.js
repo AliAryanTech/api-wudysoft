@@ -11,9 +11,7 @@ class LyricsToSong {
   constructor() {
     this.baseUrl = "https://lyricsintosong.ai/api";
     this.cookieJar = new CookieJar();
-    this.axiosInstance = wrapper(axios);
-    this.axiosInstance.defaults.jar = this.cookieJar;
-    this.axiosInstance.defaults.withCredentials = true;
+    this.axiosInstance = wrapper(axios.create({ jar: this.cookieJar, withCredentials: true, timeout: 30000 }));
   }
   async create({
     style = "pop, pop",

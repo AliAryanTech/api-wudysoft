@@ -10,23 +10,24 @@ const PROTECTED = ["/playground", "/webhooks", "/profile", "/tools/db", "/tools/
 const PUBLIC_EXCEPTIONS = [(p, q) => p === "/profile" && q.get("tab") === "kontak"];
 const DEFAULT_AFTER_LOGIN = "/";
 
+// Endpoint internal / polling / aset publik yang tidak perlu dibatasi oleh global middleware limit
+const RATE_LIMIT_EXEMPT = /^\/api\/(auth|stats|live|live-socket|health|openapi|avatar|media|og|preview)(\/|$)/;
+
 // User-Agent crawler pembuat preview tautan
 const BOT_UA = /(facebookexternalhit|facebot|whatsapp|telegrambot|twitterbot|discordbot|slackbot|linkedinbot|skypeuripreview|redditbot|pinterest|embedly|vkshare|line-poker|signal|mastodon|bluesky|iframely)/i;
 
 // NextAuth memilih nama cookie (secure / biasa) dari protokol request (AUTH_TRUST_HOST di lib/auth.js);
 // di sini kita ikuti protokol yang sama, lalu coba mode lain sebagai cadangan.
-const isHttps = (req) => (req.headers.get("x-forwarded-proto") || req.nextUrl.protocol.replace(":", "")).split(",")[0].trim() === "https";
+const isHttps = (req) =>
+  (req.headers.get("x-forwarded-proto") || req.nextUrl.protocol.replace(":", ""))
+    .split(",")[0]
+    .trim() === "https";
 
 const isProtected = (p, q = new URLSearchParams()) =>
-  PROTECTED.some((b) => p === b || p.startsWith(`${b}/`)) && !PUBLIC_EXCEPTIONS.some((f) => f(p, q));
+  PROTECTED.some((b) => p === b || p.startsWith(`${b}/`) ) &&
+  !PUBLIC_EXCEPTIONS.some((f) => f(p, q));
 const isAuthRoot = (p) => p === "/auth" || p === "/auth/";
 
-/**
- * Verifikasi JWT NextAuth yang sebenarnya (bukan sekadar cek keberadaan cookie).
- * getToken otomatis merakit cookie yang terpecah (session-token.0, .1, ...).
- * Cookie kedaluwarsa / secret berubah / rusak => dianggap belum login,
- * sehingga tidak ada lagi loop /auth <-> /playground.
- */
 async function readSession(req) {
   const preferSecure = isHttps(req);
   for (const secureCookie of [preferSecure, !preferSecure]) {
@@ -41,9 +42,8 @@ async function readSession(req) {
 }
 
 function withSecurityHeaders(res, req) {
-  // HSTS hanya bermakna lewat HTTPS (Netlify/Vercel/Cloudflare sudah HTTPS; localhost tidak terkena)
   if (req && isHttps(req)) res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-  res.headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups"); // popup login OAuth tetap jalan
+  res.headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   res.headers.set("X-DNS-Prefetch-Control", "on");
   res.headers.set("X-Permitted-Cross-Domain-Policies", "none");
   res.headers.set("X-Frame-Options", "SAMEORIGIN");
@@ -56,33 +56,45 @@ function withSecurityHeaders(res, req) {
 export async function middleware(req) {
   const { pathname, search } = req.nextUrl;
 
-  // 1. Rate limit API (kecuali /api/auth yang dikelola NextAuth)
-  if (pathname.startsWith("/api") && !pathname.startsWith("/api/auth")) {
-    const r = checkRateLimit(`mw::${pathname}::${clientIp(req)}`);
-    if (!r.ok) {
-      return new NextResponse(
-        JSON.stringify({
-          ok: false,
-          error: "Terlalu banyak permintaan (Rate limit exceeded). Coba lagi nanti.",
-          limit: r.limit,
-          retryAfter: r.resetSec,
-        }),
-        {
-          status: 429,
-          headers: {
-            "Content-Type": "application/json",
-            "Retry-After": String(r.resetSec),
-            "X-RateLimit-Limit": String(r.limit),
-            "X-RateLimit-Remaining": "0",
-            "X-RateLimit-Reset": String(r.resetSec),
-          },
-        }
+  // 1. Global safety-net rate limit per IP untuk /api/* (limit per-route ditangani withRateLimit).
+  //    Endpoint internal/polling/aset & preflight OPTIONS/HEAD dikecualikan agar tidak 429 sendiri.
+  let rlResult = null;
+  if (
+    pathname.startsWith("/api") &&
+    req.method !== "OPTIONS" &&
+    req.method !== "HEAD" &&
+    !RATE_LIMIT_EXEMPT.test(pathname)
+  ) {
+    const globalLimit = Math.max((Number(apiConfig.LIMIT_POINTS) || 30) * 4, 120);
+    const windowMs = Math.max(1000, (Number(apiConfig.LIMIT_DURATION) || 60) * 1000);
+    rlResult = checkRateLimit(`mw::global::${clientIp(req)}`, globalLimit, windowMs);
+    if (!rlResult.ok) {
+      return withSecurityHeaders(
+        new NextResponse(
+          JSON.stringify({
+            ok: false,
+            error: "Terlalu banyak permintaan (Rate limit exceeded). Coba lagi nanti.",
+            limit: rlResult.limit,
+            remaining: 0,
+            retryAfter: rlResult.resetSec,
+          }),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json",
+              "Retry-After": String(rlResult.resetSec),
+              "X-RateLimit-Limit": String(rlResult.limit),
+              "X-RateLimit-Remaining": "0",
+              "X-RateLimit-Reset": String(rlResult.resetSec),
+            },
+          }
+        ),
+        req
       );
     }
   }
 
-  // 1b. Crawler link-preview (WhatsApp, Telegram, Discord, dst.) yang membuka route API → kartu preview
-  //     sesuai isi respons (lihat pages/api/preview.js). Klien biasa tetap mendapat JSON seperti semula.
+  // 1b. Crawler link-preview (WhatsApp, Telegram, Discord, dst.) yang membuka route API
   if (
     req.method === "GET" &&
     pathname.startsWith("/api/") &&
@@ -114,8 +126,13 @@ export async function middleware(req) {
   }
 
   const res = withSecurityHeaders(NextResponse.next(), req);
-  // halaman terproteksi & /auth tidak boleh disimpan cache (tombol Back setelah logout tidak menampilkan isi lama)
-  if (isProtected(pathname, req.nextUrl.searchParams) || isAuthRoot(pathname)) res.headers.set("Cache-Control", "private, no-store, max-age=0");
+  if (rlResult) {
+    res.headers.set("X-RateLimit-Global-Limit", String(rlResult.limit));
+    res.headers.set("X-RateLimit-Global-Remaining", String(rlResult.remaining));
+  }
+  if (isProtected(pathname, req.nextUrl.searchParams) || isAuthRoot(pathname)) {
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
+  }
   return res;
 }
 

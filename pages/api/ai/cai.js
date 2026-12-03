@@ -1,13 +1,10 @@
 import { withRateLimit } from "@/src/lib/rateLimit";
 import { withApiLog } from "@/lib/apiLogger.cjs";
-import {
-  CAINode
-} from "cainode";
 import axios from "axios";
 class CharacterInteraction {
   constructor(apiKeys = ["719495ca07ae0bdd93407d1239b36c5ef2b66523", "2f6574d242aef84fda8466d6e4387592674cb084", "97f9aaaebf33d4944dc7c6d3dee20eaf42948e4a"]) {
     this.apiKeys = apiKeys;
-    this.client = new CAINode();
+    this.client = null;
     this.searchResults = null;
     this.chatResponse = null;
     this.imageResponse = null;
@@ -29,7 +26,15 @@ class CharacterInteraction {
       "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
     };
   }
+  async _ensureClient() {
+    if (!this.client) {
+      const { CAINode } = await import("cainode");
+      this.client = new CAINode();
+    }
+    return this.client;
+  }
   async _login() {
+    await this._ensureClient();
     if (this.isLoggedIn) {
       return;
     }
