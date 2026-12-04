@@ -24,6 +24,9 @@ const UserSchema = new Schema(
     // Hash bcrypt. `select: false` agar tidak ikut terbawa ke query biasa.
     // Akun lama bisa masih berisi teks biasa; dimigrasi otomatis saat login berikutnya.
     password: { type: String, select: false },
+    // Salinan password terenkripsi AES-256-GCM (khusus fitur lupa password akun credential).
+    // `select: false` agar tidak pernah ikut terbawa ke query biasa.
+    passwordVault: { type: String, select: false },
     image: { type: String },
     // Avatar unggahan (data URL JPEG kecil). Tidak ikut query biasa; disajikan lewat /api/avatar/[id].
     avatarData: { type: String, select: false },

@@ -5,6 +5,8 @@ const MAP = {
   OAuthCallback: 'Provider menolak atau gagal memproses login.',
   OAuthCreateAccount: 'Tidak bisa membuat akun dari provider tersebut.',
   OAuthAccountNotLinked: 'Email ini sudah terdaftar dengan metode lain. Masuk dengan metode awal.',
+  OAuthBridgeInvalid: 'Sesi penghubung OAuth tidak valid. Silakan coba masuk lagi.',
+  OAuthBridgeExpired: 'Sesi OAuth kedaluwarsa. Silakan ulangi login dengan provider.',
   EmailCreateAccount: 'Tidak bisa membuat akun dengan email tersebut.',
   Callback: 'Terjadi kesalahan saat proses login.',
   AccessDenied: 'Akses ditolak.',

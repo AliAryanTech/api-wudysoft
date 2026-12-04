@@ -45,7 +45,8 @@ export default function OAuthPage() {
   const handleOAuthSignIn = (providerKey) => {
     sound.playClick();
     const destination = nextUrl;
-    signIn(providerKey, { callbackUrl: destination });
+    const bridgeUrl = `/api/auth/oauth-bridge?action=start&provider=${encodeURIComponent(providerKey)}&next=${encodeURIComponent(destination)}`;
+    window.location.assign(bridgeUrl);
   };
 
   return (

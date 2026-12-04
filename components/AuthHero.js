@@ -5,6 +5,7 @@ const MODES = {
   signup: { Icon: UserPlus, tone: 'b' },
   guest: { Icon: Ghost, tone: 'c' },
   active: { Icon: BadgeCheck, tone: 'a' },
+  forgot: { Icon: KeyRound, tone: 'b' },
 };
 
 /** Kubus kaca melayang (dekorasi) — mengikuti gaya "glassy login". */

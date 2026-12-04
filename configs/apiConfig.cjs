@@ -29,6 +29,11 @@ const apiConfig = {
   JWT_SECRET:
     "eyJhbGciOiJIUzI1NiJ9.eyJwYXNzd29yZCI6Ind1ZHlzb2Z0Iiwid2ViIjoid3VkeXNvZnQueHl6IiwiZW1haWwiOiJ3dWR5c29mdEBtYWlsLmNvbSJ9.D-KTApxg5_Ta36D7Mxv6sir4Zk6EHPMpFC4rMhIm82Y",
 
+  // Origin kanonik yang terdaftar di Google Cloud Console & GitHub OAuth App.
+  // Menghindari redirect_uri_mismatch saat diakses lewat www., Netlify, Koyeb, Vercel, atau localhost.
+  // Kosongkan "" jika ingin selalu memakai host request saat ini langsung tanpa bridge.
+  OAUTH_CALLBACK_ORIGIN: "https://wudysoft.my.id",
+
   // OAuth Google
   GOOGLE_CLIENT_ID: "944945631984-bo92nme2or2biuns93i8ai9j4g2gj34c.apps.googleusercontent.com",
   GOOGLE_CLIENT_SECRET: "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",

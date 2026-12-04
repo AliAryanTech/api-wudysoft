@@ -3,7 +3,7 @@
  * Tidak ada rahasia di sini — rahasia ada di configs/apiConfig.cjs (khusus server).
  * Semua nilai ditulis langsung; proyek ini TIDAK membaca .env sama sekali.
  */
-const DOMAIN_URL = "api-wudysoft.netlify.app";
+const DOMAIN_URL = "wudysoft.my.id";
 
 module.exports = {
   APP_NAME: "Wudysoft",
@@ -13,7 +13,7 @@ module.exports = {
   // Tidak ada pengaturan target deploy: platform terdeteksi otomatis (lihat configs/platform.cjs)
   // sehingga proyek yang sama berjalan di Netlify, Vercel, Cloudflare, VPS, Docker, Render, Railway, Fly.io, dll.
   // Obfuscate JS klien saat build production
-  OBFUSCATE_CLIENT: false,
+  OBFUSCATE_CLIENT: true,
   PORT: 3000,
   // Pengembang / pemilik repo yang ditampilkan di halaman profil
   GITHUB_USER: "AyGemuy",
@@ -32,5 +32,5 @@ module.exports = {
   // BGM bawaan (link YouTube video/playlist), otomatis menyala setelah interaksi pertama.
   // Kosongkan "" bila tidak ingin ada musik bawaan.
   // Pengunjung bisa menggantinya lewat tombol Audio; pilihannya tersimpan di browser.
-  DEFAULT_BGM_URL: "https://youtu.be/sVTBz2FFbp8?si=ktD5TgC4-UtzNZ1Y",
+  DEFAULT_BGM_URL: "https://music.youtube.com/playlist?list=PL9Ck6jKzRuTyqAT-NO6UVfjCoShbewT6Q&drli=1",
 };

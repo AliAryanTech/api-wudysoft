@@ -74,7 +74,7 @@ export default function handler(req) {
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{ ...chip, gap: 12 }}>
               <div style={{ display: "flex", width: 12, height: 12, borderRadius: 9999, background: "#34d399" }} />
-              api-wudysoft.netlify.app
+              wudysoft.my.id
             </div>
             {meta ? <div style={{ display: "flex", fontSize: 24, color: P.muted }}>{meta}</div> : null}
           </div>

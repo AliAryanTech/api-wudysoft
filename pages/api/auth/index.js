@@ -62,6 +62,8 @@ async function handler(req, res) {
         "/api/auth/signin/github | /api/auth/signin/google (OAuth)",
         "/api/auth/signout",
         "/api/auth/me",
+        "/api/auth/forgot-password (POST: lupa password akun credential)",
+        "/api/auth/oauth-bridge (GET: bridge OAuth lintas domain)",
       ],
     });
   }

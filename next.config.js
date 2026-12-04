@@ -81,7 +81,7 @@ const nextConfig = {
   },
   experimental: {
     // hanya sertakan ikon/komponen yang benar-benar dipakai (tree-shaking agresif untuk paket besar)
-    optimizePackageImports: ["lucide-react", "framer-motion", "date-fns", "highlight.js"],
+    optimizePackageImports: ["lucide-react", "framer-motion", "date-fns"],
     outputFileTracingExcludes: {
       "*": EXCLUDE_FROM_SERVER_TRACE
     }

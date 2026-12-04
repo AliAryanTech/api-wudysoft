@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { useSession, signIn, signOut, getProviders } from 'next-auth/react';
+import { useSession, signIn, getProviders } from 'next-auth/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Seo from '@/components/Seo';
 import { Icons } from '@/components/Icons';
@@ -27,7 +27,7 @@ export default function AuthPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
 
-  const [busy, setBusy] = useState(''); // '', 'form', 'guest', provider-id
+  const [busy, setBusy] = useState(''); // '', 'form', 'guest', 'forgot', 'autologin', provider-id
   const setErr = (m) => { if (m) toast.err(m); };
   const setInfo = (m) => { if (m) toast.ok(m); };
   const [name, setName] = useState('');
@@ -36,25 +36,29 @@ export default function AuthPage() {
   const [confirm, setConfirm] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [providers, setProviders] = useState([]);
+  const [recovered, setRecovered] = useState(null);
+  const [copiedPw, setCopiedPw] = useState(false);
 
   const nextUrl = safeNext(router.query.next, '/');
-  // Mode berasal dari URL (/auth?mode=signup, juga /auth/signup) → tab, URL, dan form selalu sinkron
-  const mode = router.query.mode === 'signup' ? 'signup' : 'signin'; // signin | signup
+  const mode =
+    router.query.mode === 'signup'
+      ? 'signup'
+      : router.query.mode === 'forgot'
+        ? 'forgot'
+        : 'signin';
   const isSignup = mode === 'signup';
+  const isForgot = mode === 'forgot';
 
-  // sinkronkan mode & error dari URL
   useEffect(() => {
     if (!router.isReady) return;
     if (router.query.error) setErr(authErrorMessage(router.query.error));
   }, [router.isReady, router.query.error]);
 
-  // sudah login → arahkan
   useEffect(() => {
     if (!router.isReady) return;
     if (status === 'authenticated' && session?.user) hardGo(nextUrl);
   }, [router.isReady, status, session, nextUrl]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // provider OAuth yang benar-benar aktif di server
   useEffect(() => {
     getProviders()
       .then((p) => setProviders(Object.values(p || {}).filter((x) => x.type === 'oauth')))
@@ -64,11 +68,11 @@ export default function AuthPage() {
   const switchMode = (m) => {
     if (m === mode) return;
     sound.playClick();
-    setErr('');
-    setInfo('');
     setConfirm('');
+    setRecovered(null);
+    setCopiedPw(false);
     const query = { ...router.query };
-    if (m === 'signup') query.mode = 'signup';
+    if (m === 'signup' || m === 'forgot') query.mode = m;
     else delete query.mode;
     delete query.error;
     router.replace({ pathname: '/auth', query }, undefined, { shallow: true });
@@ -87,10 +91,11 @@ export default function AuthPage() {
     return p;
   }, [email, password, confirm, isSignup]);
 
-  const canSubmit =
-    EMAIL_RE.test(email.trim()) &&
-    password.length > 0 &&
-    (!isSignup || (!pwProblem(password) && confirm === password));
+  const canSubmit = isForgot
+    ? EMAIL_RE.test(email.trim())
+    : EMAIL_RE.test(email.trim()) &&
+      password.length > 0 &&
+      (!isSignup || (!pwProblem(password) && confirm === password));
 
   const finish = (target) => goAfterLogin(target);
   const failed = (msg) => setErr(msg);
@@ -99,9 +104,36 @@ export default function AuthPage() {
     e.preventDefault();
     if (!canSubmit || busy) return;
     sound.playClick();
+
+    if (isForgot) {
+      setBusy('forgot');
+      setRecovered(null);
+      setCopiedPw(false);
+      try {
+        const resp = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim() }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data?.ok) {
+          failed(data?.message || 'Gagal memulihkan password.');
+          setBusy('');
+          return;
+        }
+        setRecovered(data);
+        setPassword(data.password || '');
+        setShowPw(true);
+        setInfo(data.message || 'Password berhasil ditampilkan.');
+        setBusy('');
+      } catch {
+        failed('Gagal menghubungi server. Periksa koneksi lalu coba lagi.');
+        setBusy('');
+      }
+      return;
+    }
+
     setBusy('form');
-    setErr('');
-    setInfo('');
     try {
       const res = await signIn(isSignup ? 'signup' : 'credentials', {
         redirect: false,
@@ -123,11 +155,52 @@ export default function AuthPage() {
     }
   };
 
+  const copyRecoveredPassword = async () => {
+    if (!recovered?.password) return;
+    sound.playClick();
+    try {
+      await navigator.clipboard.writeText(recovered.password);
+      setCopiedPw(true);
+      setInfo('Password disalin ke clipboard.');
+      setTimeout(() => setCopiedPw(false), 2000);
+    } catch {
+      failed('Tidak bisa menyalin otomatis. Salin manual dari kotak password.');
+    }
+  };
+
+  const loginWithRecovered = async () => {
+    if (!recovered?.email || !recovered?.password || busy) return;
+    sound.playClick();
+    setBusy('autologin');
+    setEmail(recovered.email);
+    setPassword(recovered.password);
+    setShowPw(true);
+    try {
+      const res = await signIn('credentials', {
+        redirect: false,
+        callbackUrl: nextUrl,
+        email: recovered.email,
+        password: recovered.password,
+      });
+      if (res?.error) {
+        failed(authErrorMessage(res.error));
+        setBusy('');
+        switchMode('signin');
+        return;
+      }
+      setInfo('Berhasil masuk. Mengalihkan…');
+      finish(nextUrl);
+    } catch {
+      failed('Gagal menghubungi server. Coba masuk lewat form login.');
+      setBusy('');
+      switchMode('signin');
+    }
+  };
+
   const guest = async () => {
     if (busy) return;
     sound.playClick();
     setBusy('guest');
-    setErr('');
     try {
       const res = await signIn('guest', { redirect: false, callbackUrl: nextUrl });
       if (res?.error) {
@@ -144,7 +217,8 @@ export default function AuthPage() {
     if (busy) return;
     sound.playClick();
     setBusy(id);
-    signIn(id, { callbackUrl: nextUrl });
+    const bridgeUrl = `/api/auth/oauth-bridge?action=start&provider=${encodeURIComponent(id)}&next=${encodeURIComponent(nextUrl)}`;
+    window.location.assign(bridgeUrl);
   };
 
   if (status === 'loading') {
@@ -185,42 +259,53 @@ export default function AuthPage() {
   return (
     <>
       <Seo
-        title={isSignup ? 'Daftar Akun' : 'Masuk'}
+        title={isForgot ? 'Lupa Password' : isSignup ? 'Daftar Akun' : 'Masuk'}
         path="/auth"
         label="AKUN"
-        description={isSignup ? 'Buat akun Wudysoft dengan email atau GitHub/Google. Password disimpan terenkripsi.' : 'Masuk ke Wudysoft dengan email & password, GitHub, Google, atau sesi tamu instan.'}
+        description={
+          isForgot
+            ? 'Pulihkan dan tampilkan password akun credential Wudysoft Anda.'
+            : isSignup
+              ? 'Buat akun Wudysoft dengan email atau GitHub/Google. Password disimpan terenkripsi.'
+              : 'Masuk ke Wudysoft dengan email & password, GitHub, Google, atau sesi tamu instan.'
+        }
         noindex
       />
       <div className="center">
         <AuthScene>
         <motion.div className="glass auth-card" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
           <div style={{ textAlign: 'center', marginBottom: 4 }}>
-            <AuthHero mode={isSignup ? 'signup' : 'signin'} />
-            <h2>{isSignup ? 'Buat Akun Baru' : 'Otorisasi Akses'}</h2>
+            <AuthHero mode={isForgot ? 'forgot' : isSignup ? 'signup' : 'signin'} />
+            <h2>{isForgot ? 'Lupa Password' : isSignup ? 'Buat Akun Baru' : 'Otorisasi Akses'}</h2>
             <p style={{ fontSize: '0.8rem' }}>
-              {isSignup ? 'Daftar dengan email, atau lanjutkan dengan GitHub / Google.' : 'Masuk ke cluster API atau via OAuth.'}
+              {isForgot
+                ? 'Masukkan email akun credential Anda untuk langsung menampilkan password.'
+                : isSignup
+                  ? 'Daftar dengan email, atau lanjutkan dengan GitHub / Google.'
+                  : 'Masuk ke cluster API atau via OAuth.'}
             </p>
           </div>
 
-          {/* Tab Masuk / Daftar */}
-          <div className="auth-tabs" role="tablist">
-            {[
-              { id: 'signin', label: 'Masuk' },
-              { id: 'signup', label: 'Daftar' },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={mode === t.id}
-                className={`auth-tab ${mode === t.id ? 'active' : ''}`}
-                onClick={() => switchMode(t.id)}
-              >
-                {mode === t.id && <motion.span layoutId="authTab" className="auth-tab-bg" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
-                <span className="auth-tab-label">{t.label}</span>
-              </button>
-            ))}
-          </div>
+          {!isForgot && (
+            <div className="auth-tabs" role="tablist">
+              {[
+                { id: 'signin', label: 'Masuk' },
+                { id: 'signup', label: 'Daftar' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === t.id}
+                  className={`auth-tab ${mode === t.id ? 'active' : ''}`}
+                  onClick={() => switchMode(t.id)}
+                >
+                  {mode === t.id && <motion.span layoutId="authTab" className="auth-tab-bg" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
+                  <span className="auth-tab-label">{t.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 12 }}>
             <AnimatePresence initial={false}>
@@ -252,43 +337,55 @@ export default function AuthPage() {
                 spellCheck={false}
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (recovered) setRecovered(null);
+                }}
                 placeholder="nama@mail.com"
                 aria-invalid={!!problems.email}
               />
               {problems.email && <small className="hint bad">{problems.email}</small>}
             </div>
 
-            <div className="field">
-              <label htmlFor="a-pass" className="lbl"><Icons.Key size={13} color="var(--a2)" /> Password</label>
-              <div className="pw-wrap">
-                <input
-                  id="a-pass"
-                  type={showPw ? 'text' : 'password'}
-                  name="password"
-                  className="input"
-                  autoComplete={isSignup ? 'new-password' : 'current-password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isSignup ? 'Min. 8 karakter, huruf & angka' : '••••••••'}
-                  aria-invalid={!!problems.password}
-                />
-                <button type="button" className="pw-toggle" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? 'Sembunyikan password' : 'Tampilkan password'}>
-                  {showPw ? 'Sembunyi' : 'Lihat'}
-                </button>
-              </div>
-              {isSignup && password && (
-                <div className="meter" aria-live="polite">
-                  <div className="meter-bars">
-                    {[1, 2, 3, 4].map((i) => (
-                      <span key={i} className={i <= strength ? `on s${strength}` : ''} />
-                    ))}
-                  </div>
-                  <small className={`hint ${problems.password ? 'bad' : ''}`}>{problems.password || STRENGTH_LABEL[strength]}</small>
+            {!isForgot && (
+              <div className="field">
+                <div className="lbl-row">
+                  <label htmlFor="a-pass" className="lbl"><Icons.Key size={13} color="var(--a2)" /> Password</label>
+                  {!isSignup && (
+                    <button type="button" className="forgot-link" onClick={() => switchMode('forgot')}>
+                      Lupa password?
+                    </button>
+                  )}
                 </div>
-              )}
-            </div>
+                <div className="pw-wrap">
+                  <input
+                    id="a-pass"
+                    type={showPw ? 'text' : 'password'}
+                    name="password"
+                    className="input"
+                    autoComplete={isSignup ? 'new-password' : 'current-password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={isSignup ? 'Min. 8 karakter, huruf & angka' : '••••••••'}
+                    aria-invalid={!!problems.password}
+                  />
+                  <button type="button" className="pw-toggle" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? 'Sembunyikan password' : 'Tampilkan password'}>
+                    {showPw ? 'Sembunyi' : 'Lihat'}
+                  </button>
+                </div>
+                {isSignup && password && (
+                  <div className="meter" aria-live="polite">
+                    <div className="meter-bars">
+                      {[1, 2, 3, 4].map((i) => (
+                        <span key={i} className={i <= strength ? `on s${strength}` : ''} />
+                      ))}
+                    </div>
+                    <small className={`hint ${problems.password ? 'bad' : ''}`}>{problems.password || STRENGTH_LABEL[strength]}</small>
+                  </div>
+                )}
+              </div>
+            )}
 
             <AnimatePresence initial={false}>
               {isSignup && (
@@ -317,41 +414,97 @@ export default function AuthPage() {
             </AnimatePresence>
 
             <button type="submit" className="btn primary full" disabled={!canSubmit || !!busy} style={{ marginTop: 2 }}>
-              {busy === 'form' ? 'Memproses…' : isSignup ? 'Daftar & Masuk' : 'Masuk dengan Akun'} <Icons.ArrowRight size={16} />
+              {isForgot
+                ? busy === 'forgot'
+                  ? 'Mencari password…'
+                  : 'Tampilkan Password'
+                : busy === 'form'
+                  ? 'Memproses…'
+                  : isSignup
+                    ? 'Daftar & Masuk'
+                    : 'Masuk dengan Akun'}{' '}
+              <Icons.ArrowRight size={16} />
             </button>
           </form>
 
-          <div className="divider"><span>atau lanjutkan dengan</span></div>
-
-          {providers.length > 0 && (
-            <div className="prov-grid" style={{ gridTemplateColumns: providers.length > 1 ? '1fr 1fr' : '1fr' }}>
-              {providers.map((p) => (
-                <button key={p.id} type="button" className="btn" disabled={!!busy} onClick={() => oauth(p.id)}>
-                  {PROVIDER_ICONS[p.id] ? PROVIDER_ICONS[p.id](17) : <Icons.Key size={16} />}
-                  <span>{busy === p.id ? 'Mengalihkan…' : PROVIDER_LABELS[p.id] || p.name}</span>
+          {isForgot && recovered && (
+            <motion.div
+              className="pw-result"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              role="status"
+              aria-live="polite"
+            >
+              <div className="pw-result-head">
+                <span className="badge ok">
+                  {recovered.mode === 'regenerated' ? 'PASSWORD BARU AKTIF' : 'PASSWORD DITEMUKAN'}
+                </span>
+                <span className="pw-result-email">{recovered.email}</span>
+              </div>
+              <div className="pw-result-box">
+                <code className="pw-result-val">{recovered.password}</code>
+                <button type="button" className="pw-copy-btn" onClick={copyRecoveredPassword} aria-label="Salin password">
+                  {copiedPw ? <Icons.Check size={14} /> : <Icons.Copy size={14} />}
+                  <span>{copiedPw ? 'Disalin' : 'Salin'}</span>
                 </button>
-              ))}
-            </div>
+              </div>
+              {recovered.message && <p className="pw-result-note">{recovered.message}</p>}
+              <button
+                type="button"
+                className="btn primary full"
+                disabled={!!busy}
+                onClick={loginWithRecovered}
+              >
+                {busy === 'autologin' ? 'Masuk…' : 'Masuk Otomatis dengan Password Ini'} <Icons.ArrowRight size={15} />
+              </button>
+            </motion.div>
           )}
 
-          <button type="button" className="btn full" onClick={guest} disabled={!!busy} style={{ borderColor: 'var(--a2)' }}>
-            <Icons.Zap size={16} color="var(--a2)" /> {busy === 'guest' ? 'Membuat sesi…' : 'Masuk Instan (Tamu)'}
-          </button>
-
-          <p className="auth-foot">
-            {isSignup ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
-            <button type="button" className="link-btn" onClick={() => switchMode(isSignup ? 'signin' : 'signup')}>
-              {isSignup ? 'Masuk' : 'Daftar gratis'}
-            </button>
-            {' · '}
-            <Link href={`/auth/guest${router.query.next ? `?next=${encodeURIComponent(nextUrl)}` : ''}`} className="link-btn">
-              Tamu dengan nama
-            </Link>
-          </p>
-          {!isSignup && (
-            <p className="auth-foot" style={{ marginTop: -4 }}>
-              Mendaftar lewat GitHub/Google? Gunakan tombol provider di atas.
+          {isForgot ? (
+            <p className="auth-foot" style={{ marginTop: 4 }}>
+              <button type="button" className="link-btn" onClick={() => switchMode('signin')}>
+                Kembali ke Masuk
+              </button>
+              {' · '}
+              <button type="button" className="link-btn" onClick={() => switchMode('signup')}>
+                Buat akun baru
+              </button>
             </p>
+          ) : (
+            <>
+              <div className="divider"><span>atau lanjutkan dengan</span></div>
+
+              {providers.length > 0 && (
+                <div className="prov-grid" style={{ gridTemplateColumns: providers.length > 1 ? '1fr 1fr' : '1fr' }}>
+                  {providers.map((p) => (
+                    <button key={p.id} type="button" className="btn" disabled={!!busy} onClick={() => oauth(p.id)}>
+                      {PROVIDER_ICONS[p.id] ? PROVIDER_ICONS[p.id](17) : <Icons.Key size={16} />}
+                      <span>{busy === p.id ? 'Mengalihkan…' : PROVIDER_LABELS[p.id] || p.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <button type="button" className="btn full" onClick={guest} disabled={!!busy} style={{ borderColor: 'var(--a2)' }}>
+                <Icons.Zap size={16} color="var(--a2)" /> {busy === 'guest' ? 'Membuat sesi…' : 'Masuk Instan (Tamu)'}
+              </button>
+
+              <p className="auth-foot">
+                {isSignup ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
+                <button type="button" className="link-btn" onClick={() => switchMode(isSignup ? 'signin' : 'signup')}>
+                  {isSignup ? 'Masuk' : 'Daftar gratis'}
+                </button>
+                {' · '}
+                <Link href={`/auth/guest${router.query.next ? `?next=${encodeURIComponent(nextUrl)}` : ''}`} className="link-btn">
+                  Tamu dengan nama
+                </Link>
+              </p>
+              {!isSignup && (
+                <p className="auth-foot" style={{ marginTop: -4 }}>
+                  Mendaftar lewat GitHub/Google? Gunakan tombol provider di atas.
+                </p>
+              )}
+            </>
           )}
         </motion.div>
         </AuthScene>
@@ -392,10 +545,27 @@ export default function AuthPage() {
         .auth-tab-label {
           position: relative;
         }
+        .lbl-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
         .lbl {
           display: flex;
           align-items: center;
           gap: 6px;
+        }
+        .forgot-link {
+          background: none;
+          border: none;
+          padding: 0;
+          color: var(--a2);
+          font-family: var(--font-mono);
+          font-size: 0.72rem;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 3px;
         }
         .pw-wrap {
           position: relative;
@@ -416,6 +586,66 @@ export default function AuthPage() {
           font-family: var(--font-mono);
           font-size: 0.68rem;
           cursor: pointer;
+        }
+        .pw-result {
+          display: grid;
+          gap: 10px;
+          padding: 12px;
+          border-radius: var(--r-l);
+          border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--border));
+          background: color-mix(in srgb, var(--ok) 10%, var(--bg1));
+        }
+        .pw-result-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .pw-result-email {
+          font-size: 0.72rem;
+          font-family: var(--font-mono);
+          color: var(--muted);
+          word-break: break-all;
+        }
+        .pw-result-box {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 10px 12px;
+          border-radius: var(--r-m);
+          border: 1px solid var(--border);
+          background: color-mix(in srgb, var(--bg1) 70%, transparent);
+        }
+        .pw-result-val {
+          font-family: var(--font-mono);
+          font-size: 1rem;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          color: var(--text);
+          word-break: break-all;
+          user-select: all;
+        }
+        .pw-copy-btn {
+          flex-shrink: 0;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 6px 10px;
+          border-radius: var(--r-s);
+          border: 1px solid var(--border);
+          background: color-mix(in srgb, var(--text) 8%, transparent);
+          color: var(--text);
+          font-family: var(--font-mono);
+          font-size: 0.72rem;
+          cursor: pointer;
+        }
+        .pw-result-note {
+          margin: 0;
+          font-size: 0.74rem;
+          color: var(--muted);
+          line-height: 1.45;
         }
         .hint {
           display: block;
